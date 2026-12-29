@@ -1,0 +1,23 @@
+/** Sectores de la economía empresarial. */
+export const SECTORES = [
+  'Manufactura y metalmecánica',
+  'Automotriz y autopartes',
+  'Alimentos y bebidas',
+  'Construcción e infraestructura',
+  'Inmobiliario y desarrollo',
+  'Comercio mayorista y distribución',
+  'Comercio minorista',
+  'Transporte y logística',
+  'Agroindustria y agropecuario',
+  'Energía y combustibles',
+  'Minería y extracción',
+  'Química y plásticos',
+  'Textil, calzado y confección',
+  'Farmacéutica y dispositivos médicos',
+  'Salud y servicios hospitalarios',
+  'Educación y capacitación',
+  'Servicios financieros y seguros',
+  'Tecnología y software',
+  'Turismo, hotelería y restaurantes',
+  'Servicios profesionales y consultoría',
+] as const

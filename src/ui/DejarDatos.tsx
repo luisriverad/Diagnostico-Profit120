@@ -1,0 +1,64 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+
+interface Contacto { nombre: string; telefono: string; correo: string }
+
+/**
+ * El cuadro que sale antes de exportar. Dejar los datos es voluntario: el PDF sale de las dos formas.
+ *
+ * PENDIENTE: todavía no se define a dónde llegan los contactos. Hoy no se mandan a
+ * ningún lado; el envío se conecta en `enviar`, y sólo con el contacto, nunca los números.
+ */
+export function DejarDatos({ onCerrar, onDejo }: { onCerrar: () => void; onDejo: () => void }) {
+  const caja = useRef<HTMLDialogElement>(null)
+  const [c, setC] = useState<Contacto>({ nombre: '', telefono: '', correo: '' })
+  const [error, setError] = useState('')
+  const [estado, setEstado] = useState<'forma' | 'listo'>('forma')
+
+  useEffect(() => { caja.current?.showModal() }, [])
+
+  const exportar = () => {
+    caja.current?.close()
+    window.print()
+  }
+  const enviar = (e: FormEvent) => {
+    e.preventDefault()
+    const d = { nombre: c.nombre.trim(), telefono: c.telefono.trim(), correo: c.correo.trim() }
+    if (!d.nombre) return setError('Dinos cómo te llamas.')
+    if (!d.telefono && !d.correo) return setError('Déjanos tu WhatsApp o tu correo para poder buscarte.')
+    if (d.telefono && d.telefono.replace(/\D/g, '').length < 10) return setError('Revisa tu WhatsApp, deben ser al menos 10 dígitos.')
+    if (d.correo && !/^\S+@\S+\.\S+$/.test(d.correo)) return setError('Revisa tu correo, parece incompleto.')
+    setError('')
+    setEstado('listo')
+    onDejo()
+  }
+  const campo = (k: keyof Contacto) => ({ value: c[k], onChange: (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value }) })
+
+  return (
+    <dialog ref={caja} className="datos" aria-labelledby="datos-t" onClose={onCerrar}>
+      {estado === 'listo' ? (
+        <div role="status">
+          <h2 id="datos-t">Gracias por la confianza</h2>
+          <p>Tu PDF está listo. Cuando quieras platicar, escríbenos a info@profit120.com.</p>
+          <button type="button" className="btn btn-pri" onClick={exportar}>Exportar mi PDF</button>
+        </div>
+      ) : (
+        <form onSubmit={enviar} noValidate>
+          <h2 id="datos-t">Detrás de estos números estás tú</h2>
+          <p>Las noches sin dormir. La nómina que no puede fallar. La gente que depende de ti. Sabemos cuánto pesa, y no tienes que cargarlo sin ayuda.</p>
+          <p><b>Déjanos tus datos y platiquemos</b>, de persona a persona, de cómo empezar a quitarte ese peso de encima.</p>
+          <label>Tu nombre<input autoFocus autoComplete="name" {...campo('nombre')} /></label>
+          <div className="datos-2">
+            <label>Tu WhatsApp<input type="tel" inputMode="tel" autoComplete="tel" {...campo('telefono')} /></label>
+            <label>Tu correo<input type="email" inputMode="email" autoComplete="email" {...campo('correo')} /></label>
+          </div>
+          <small>Con uno de los dos nos basta. Sólo recibimos estos datos de contacto; los números de tu empresa no se envían.</small>
+          {error && <p className="datos-e" role="alert">{error}</p>}
+          <button className="btn btn-pri">Sí, quiero que me busquen</button>
+          <button type="button" className="liga" onClick={exportar}>Por ahora sólo quiero mi PDF</button>
+        </form>
+      )}
+      {/* Al final para que el cursor empiece en el nombre y no aquí. */}
+      <button type="button" className="datos-x" aria-label="Cerrar" onClick={() => caja.current?.close()}>×</button>
+    </dialog>
+  )
+}
