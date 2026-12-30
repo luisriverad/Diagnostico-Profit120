@@ -34,7 +34,7 @@ export function Numeros() {
   return (
     <>
       <h1>Descubre qué le duele a tu empresa</h1>
-      <p className="bajada">Captura tus números y te decimos cómo estás frente a tu industria, cuáles son tus 3 dolores principales y por dónde empezar.</p>
+      <p className="bajada">Captura tus números y te damos un diagnóstico de tu empresa, cuáles son tus “dolores” principales y por dónde empezar a corregir.</p>
 
       <aside className="privacidad" aria-label="Aviso de confidencialidad">
         <strong>CONTESTA CON CONFIANZA. NO GUARDAMOS NINGÚN TIPO DE INFORMACIÓN.</strong>

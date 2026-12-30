@@ -84,7 +84,7 @@ export function Razones() {
 
   return (
     <>
-      <h1>{listo ? 'Así están tus razones financieras' : `${evaluacion.razones.length} razones que mueven tu empresa`}</h1>
+      <h1>{listo ? 'Así están tus razones financieras' : `${evaluacion.razones.length} razones financieras que mueven tu empresa`}</h1>
       {!listo && (
         <p className="bajada">
           Toca cualquiera para ver qué significa y cómo se calcula.

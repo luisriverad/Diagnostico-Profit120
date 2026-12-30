@@ -38,7 +38,7 @@ export const CAMPOS_FINANCIEROS: CampoFinanciero[] = [
   {
     // Va antes que el EBITDA: los derivados se resuelven en orden y aquel la usa.
     clave: 'utilidadOperativa', concepto: 'Utilidad de operación', unidad: 'mxn', fuente: 'caratula', naturaleza: 'resultados',
-    ayuda: 'Se calcula así. Facturación − Costo de ventas − Gastos de operación.',
+    ayuda: 'Se calcula así: Facturación − Costo de ventas − Gastos de operación.',
     acumula: true,
     valores: [],
     derivado: (v) => (
@@ -59,7 +59,7 @@ export const CAMPOS_FINANCIEROS: CampoFinanciero[] = [
     // El dato que pide el banco. No se pregunta: sale de los renglones de arriba.
     // Pocas PYMES llevan depreciación: si falta, se usa la utilidad de operación.
     clave: 'ebitda', concepto: 'EBITDA', unidad: 'mxn', fuente: 'caratula', naturaleza: 'resultados',
-    ayuda: 'Se calcula así. Utilidad de operación + Depreciación y amortización. Sin depreciación, es tu utilidad de operación.',
+    ayuda: 'Se calcula así: Utilidad de operación + Depreciación y amortización. Sin depreciación, es tu utilidad de operación.',
     acumula: true,
     valores: [],
     derivado: (v) => (
@@ -118,7 +118,7 @@ export const CAMPOS_FINANCIEROS: CampoFinanciero[] = [
     // Nadie recuerda cuánto compró en el año, pero sí lo que tenía en bodega al
     // abrir y al cerrar. La contabilidad da lo mismo por el camino largo.
     clave: 'compras', concepto: 'Compras del periodo', unidad: 'mxn', fuente: 'caratula', naturaleza: 'capitalTrabajo',
-    ayuda: 'Se calcula así. Inventario final + Costo de ventas − Inventario inicial.',
+    ayuda: 'Se calcula así: Inventario final + Costo de ventas − Inventario inicial.',
     acumula: true,
     valores: [],
     derivado: (v) => (

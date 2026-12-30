@@ -17,8 +17,10 @@ npm run dev      # http://localhost:5173
 npm run build    # verifica tipos y compila a /dist
 ```
 
-No necesita variables de entorno. Pendiente: conectar a dónde llegan los contactos
-que se dejan antes de exportar (`src/ui/DejarDatos.tsx`); hoy no se envían. En Vercel: framework Vite, salida `dist`.
+Los contactos que se dejan antes de exportar llegan a info@profit120.com por
+`api/contacto.ts`, con Resend. En Vercel hace falta la variable `RESEND_API_KEY`;
+`CONTACTO_DE` es opcional (remitente con dominio verificado). Con `npm run dev`
+esa función no corre y el cuadro avisa que no pudo enviar. En Vercel: framework Vite, salida `dist`.
 
 ## El recorrido
 

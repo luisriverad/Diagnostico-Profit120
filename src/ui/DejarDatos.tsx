@@ -5,14 +5,14 @@ interface Contacto { nombre: string; telefono: string; correo: string }
 /**
  * El cuadro que sale antes de exportar. Dejar los datos es voluntario: el PDF sale de las dos formas.
  *
- * PENDIENTE: todavía no se define a dónde llegan los contactos. Hoy no se mandan a
- * ningún lado; el envío se conecta en `enviar`, y sólo con el contacto, nunca los números.
+ * El contacto llega a info@profit120.com por `api/contacto.ts`. Sólo va el contacto, nunca los números.
  */
 export function DejarDatos({ onCerrar, onDejo }: { onCerrar: () => void; onDejo: () => void }) {
   const caja = useRef<HTMLDialogElement>(null)
   const [c, setC] = useState<Contacto>({ nombre: '', telefono: '', correo: '' })
   const [error, setError] = useState('')
-  const [estado, setEstado] = useState<'forma' | 'listo'>('forma')
+  const [sitio, setSitio] = useState('')
+  const [estado, setEstado] = useState<'forma' | 'enviando' | 'listo'>('forma')
 
   useEffect(() => { caja.current?.showModal() }, [])
 
@@ -20,16 +20,31 @@ export function DejarDatos({ onCerrar, onDejo }: { onCerrar: () => void; onDejo:
     caja.current?.close()
     window.print()
   }
-  const enviar = (e: FormEvent) => {
+  const enviar = async (e: FormEvent) => {
     e.preventDefault()
+    if (estado === 'enviando') return
     const d = { nombre: c.nombre.trim(), telefono: c.telefono.trim(), correo: c.correo.trim() }
     if (!d.nombre) return setError('Dinos cómo te llamas.')
     if (!d.telefono && !d.correo) return setError('Déjanos tu WhatsApp o tu correo para poder buscarte.')
     if (d.telefono && d.telefono.replace(/\D/g, '').length < 10) return setError('Revisa tu WhatsApp, deben ser al menos 10 dígitos.')
     if (d.correo && !/^\S+@\S+\.\S+$/.test(d.correo)) return setError('Revisa tu correo, parece incompleto.')
     setError('')
-    setEstado('listo')
-    onDejo()
+    setEstado('enviando')
+    try {
+      const r = await fetch('/api/contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...d, sitio }),
+        signal: AbortSignal.timeout(15000),
+      })
+      // Se revisa la respuesta: un servidor sin la función contesta con la página y no con esto.
+      if (!r.ok || (await r.json()).ok !== true) throw new Error()
+      setEstado('listo')
+      onDejo()
+    } catch {
+      setEstado('forma')
+      setError('No pudimos enviar tus datos. Intenta de nuevo o escríbenos a info@profit120.com. Tu PDF lo puedes exportar de todos modos.')
+    }
   }
   const campo = (k: keyof Contacto) => ({ value: c[k], onChange: (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value }) })
 
@@ -38,7 +53,7 @@ export function DejarDatos({ onCerrar, onDejo }: { onCerrar: () => void; onDejo:
       {estado === 'listo' ? (
         <div role="status">
           <h2 id="datos-t">Gracias por la confianza</h2>
-          <p>Tu PDF está listo. Cuando quieras platicar, escríbenos a info@profit120.com.</p>
+          <p>Ya tenemos tus datos. Te buscamos pronto para platicar. Mientras tanto, llévate tu PDF.</p>
           <button type="button" className="btn btn-pri" onClick={exportar}>Exportar mi PDF</button>
         </div>
       ) : (
@@ -51,9 +66,10 @@ export function DejarDatos({ onCerrar, onDejo }: { onCerrar: () => void; onDejo:
             <label>Tu WhatsApp<input type="tel" inputMode="tel" autoComplete="tel" {...campo('telefono')} /></label>
             <label>Tu correo<input type="email" inputMode="email" autoComplete="email" {...campo('correo')} /></label>
           </div>
+          <input className="datos-s" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" value={sitio} onChange={(e) => setSitio(e.target.value)} />
           <small>Con uno de los dos nos basta. Sólo recibimos estos datos de contacto; los números de tu empresa no se envían.</small>
           {error && <p className="datos-e" role="alert">{error}</p>}
-          <button className="btn btn-pri">Sí, quiero que me busquen</button>
+          <button className="btn btn-pri" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Sí, quiero que me busquen'}</button>
           <button type="button" className="liga" onClick={exportar}>Por ahora sólo quiero mi PDF</button>
         </form>
       )}

@@ -237,6 +237,7 @@ output.num span{font-weight:400;font-size:13px;color:var(--gris)}
 .datos label{display:block;font-size:14px;font-weight:600}
 .datos input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 14px;border:1.5px solid var(--linea);border-radius:10px;font:400 16px 'Inter',sans-serif;color:var(--tinta);background:var(--blanco)}
 .datos input:focus{outline:none;border-color:var(--hoja);box-shadow:0 0 0 3px var(--menta-l)}
+.datos .datos-s{display:none}
 .datos-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .datos small{color:var(--gris);line-height:1.45}
 .datos .datos-e{color:var(--rojo);font-weight:600}
